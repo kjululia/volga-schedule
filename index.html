@@ -8,16 +8,16 @@
   <title>Ежедневные практики по расписанию | Волжские термы</title>
   <link rel="icon" href="assets/logo.svg">
   <link rel="preload" href="assets/geologica.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&amp;display=swap" media="(max-width: 999px)">
-  <script defer src="data.js?v=3"></script>
-  <script defer src="schedule.js?v=3"></script>
+  <script defer src="data.js?v=4"></script>
+  <script defer src="schedule.js?v=4"></script>
 </head>
 <body>
   <header class="hero">
     <picture>
       <source media="(max-width: 640px)" srcset="assets/cover-mobile.webp">
-      <img class="texture" src="assets/cover.webp?v=3" alt="" fetchpriority="high">
+      <img class="texture" src="assets/cover.webp?v=4" alt="" fetchpriority="high">
     </picture>
     <div class="top">
       <div class="brand">
@@ -51,8 +51,11 @@
       </div>
     </section>
 
-    <div class="layout">
-      <div class="days" id="days" role="group" aria-label="Дни месяца. Прокрутите ленту и нажмите на нужный день"></div>
+    <div class="layout" id="layout">
+      <div class="calendar-side">
+        <div class="days" id="days" role="group" aria-label="Дни месяца. Прокрутите ленту и нажмите на нужный день"></div>
+        <div class="neighbor" id="nearby" role="group" aria-label="Предварительный обзор трёх следующих дней"></div>
+      </div>
       <section id="program" aria-labelledby="selected">
         <div class="day-head" aria-live="polite" aria-atomic="true">
           <div><h2 id="selected" tabindex="-1"></h2><span id="zoneName"></span></div>
@@ -65,8 +68,7 @@
         <div id="events"></div>
       </section>
 
-      <aside class="right" aria-label="Другие дни и информация о посещении">
-        <div class="neighbor" id="nearby" role="group" aria-label="Предварительный обзор трёх следующих дней"></div>
+      <aside class="right" aria-label="Обозначения и информация о посещении">
         <div class="legend">
           <span data-kind="spa">SPA / парения</span>
           <span data-kind="water">Водные активности</span>
@@ -95,7 +97,7 @@
       <a href="https://volgatermy.ru/#payment">Оплата и возврат товара</a>
       <a href="https://volgatermy.ru/#requisites">Реквизиты</a>
       <a href="https://volgatermy.ru/docs/politika-obrabotki-personalnykh-dannykh/">Политика конфиденциальности</a>
-      <a href="https://volgatermy.ru/docs/">Согласие на ОПД</a>
+      <a href="https://volgatermy.ru/docs/#personal">Согласие на ОПД</a>
       <a href="https://volgatermy.ru/docs/pravila-poseshcheniya-tsentra/">Правила посещения центра</a>
       <a href="https://volgatermy.ru/docs/">Дополнительные документы</a>
     </section>

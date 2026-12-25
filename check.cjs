@@ -39,9 +39,19 @@ u=setup('?date=2026-11-30','const timetable={demo:false,dates:{"2026-11-30":{aqu
 assert.equal((html.match(/href="https:\/\/volgatermy.ru\/visit\/"/g)||[]).length,4);
 u=setup('');
 assert.equal(u.nearby.children.length,3);
-assert.equal(u.nearby.children[0].children[1].children.length,6);
-assert.equal(u.nearby.children[0].children[2].textContent,'Ещё 3 практики');
-assert.equal(u.nearby.children[1].children[2].textContent,'Ещё 7 практик');
+assert.equal(u.layout.dataset.compact,'false');
+assert.equal(new Set(u.nearby.children.map(day=>day.children[1].children.map(line=>line.children[1].textContent).join(','))).size,3);
+for (let i=0; i<3; i++){
+ const preview=u.nearby.children[i];
+ const short=preview.children[1].children.map(n=>[n.children[0].textContent,n.children[1].textContent]);
+ preview.click();
+ assert.equal(u.events.children.length,9);
+ for(const [time,title] of short) assert(u.events.children.some(n=>n.children[0].textContent===time&&n.children[1].textContent===title));
+ u.now.click();
+}
+assert.equal(u.nearby.children[0].children[1].children.length,8);
+assert.equal(u.nearby.children[0].children[2].textContent,'Ещё 1 практика');
+assert.equal(u.nearby.children[1].children[2].textContent,'Ещё 1 практика');
 for(const [i,n] of [13,5,4,4].entries()) {
  u.parts.children[i].click();
  assert.equal(u.events.children.length,n);
@@ -52,8 +62,8 @@ assert.equal(u.events.children.length,9);
 assert.equal(u.parts.children[0].attr['aria-pressed'],'true');
 assert.equal(u.isToday.hidden,true);
 u.prev.click();assert.equal(date(),initial);
-u.toOasis.click();assert.equal(u.events.children.length,4);
-u.toOasis.click();assert.equal(u.events.children.length,4);
+u.toOasis.click();assert.equal(u.events.children.length,4);assert.equal(u.layout.dataset.compact,'true');
+u.toOasis.click();assert.equal(u.events.children.length,4);assert.equal(u.layout.dataset.compact,'true');
 u.toAqua.click();assert.equal(u.events.children.length,13);
 u.otherMonth.click();assert.equal(date().slice(-2),'01');
 assert.equal(u.otherMonth.attr['aria-pressed'],'true');

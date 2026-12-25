@@ -65,6 +65,7 @@
     // Три состояния демо: полный день, короткая программа и дата без публикации.
     const delta = Math.round((date-today())/dayMs);
     if (Math.abs(delta)>14) return null;
+    if(zone==='aqua' && timetable.nextDays?.[delta-1]) return timetable.nextDays[delta-1];
     const source = timetable.examples[zone];
     return delta % 2===0 ? source : source.filter((_, i)=>i%3!==1);
   }
@@ -82,7 +83,7 @@
     trigger.focus({preventScroll:true});
     byId('about').showModal();
   }
-  function renderNearby() {
+  function renderNearby(previewSize) {
     // Карточки дают обзор всего дня, включая вечер. По нажатию открывается полный день.
     const wrap = byId('nearby');
     wrap.replaceChildren();
@@ -98,7 +99,7 @@
         el('span','',fmt(date,{weekday:'short'})+' · '+fmt(date,{month:'short'}).replace('.','')));
       button.append(heading);
       const slots=el('span','preview-list');
-      const limit=Math.min(6, all?.length || 0);
+      const limit=Math.min(previewSize, all?.length || 0);
       if (!limit) slots.append(el('span','unscheduled', all?'Нет практик':'Пока нет расписания'));
       for(let j=0; j<limit; j++) {
         const pos=Math.round(j*(all.length-1)/Math.max(1,limit-1));
@@ -113,7 +114,6 @@
       const left = (all?.length||0)-limit;
       button.append(slots, el('span','more',left?'Ещё '+plural(left):'Подробнее'));
       button.onclick=()=>{
-        period=0;
         selectDate(date);
         byId('selected').focus({preventScroll:true});
         byId('controls').scrollIntoView({block:'nearest'});
@@ -124,6 +124,9 @@
   function renderEvents() {
     const all = rows();
     const list = period ? all?.filter(data=>periodOf(data)===period) : all;
+    const size = list?.length || 0;
+    byId('layout').dataset.compact=String(size<=7);
+    renderNearby(size>11 ? 8 : size<=2 ? 3 : 6);
     byId('isToday').hidden=day!==today();
     filters.forEach((button,index)=>{
       button.setAttribute('aria-pressed',String(index===period));
@@ -228,7 +231,6 @@
     day=d;
     period=0;
     renderRail();
-    renderNearby();
     renderEvents();
     if (focus) rail.querySelector('[aria-pressed=true]').focus({preventScroll:true});
     persist();
@@ -241,7 +243,6 @@
     byId('toOasis').setAttribute('aria-pressed',String(oasis));
     byId('swap').firstElementChild.textContent = 'Посмотреть расписание пространства '+(oasis?'«Аква»':'«Оазис»');
     period=0;
-    renderNearby();
     renderEvents();
   }
   function switchZone() {

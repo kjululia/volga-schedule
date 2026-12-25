@@ -52,6 +52,7 @@ body:has(dialog[open]){overflow:hidden}
   background:linear-gradient(100deg,#ffb66c,#fbfafa,#2f9e9e);
   position:relative;overflow:hidden;isolation:isolate
 }
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 57% 96% at 8% 84%,#002f2f25,transparent 87%);pointer-events:none}
 .texture{position:absolute;width:169.56%;height:397.23%;right:0;top:-211.02%;transform:scaleX(-1);z-index:-1}
 h1{position:absolute;left:var(--inset);bottom:clamp(30px,2.2vw,45px);font-size:clamp(52px,calc(5.7143vw - 13.714px),102px);font-weight:400;line-height:.85;color:var(--paper)}
 .top,.brand,.brand a,#capacity{display:flex;align-items:center}
@@ -89,8 +90,10 @@ h1{position:absolute;left:var(--inset);bottom:clamp(30px,2.2vw,45px);font-size:c
 #zone[aria-checked=true] i::before{background:white;border:2px solid var(--orange);width:16px;height:16px;transform:translateX(17px)}
 #zone[aria-checked=true] b{color:var(--teal-dark)}
 .layout{display:grid;grid-template-columns:minmax(0,700fr) minmax(0,610fr);grid-template-areas:'day rail' 'day sidebar';grid-template-rows:auto 1fr;align-items:start;gap:var(--gap)}
+.calendar-side{grid-area:rail;min-width:0;display:grid;gap:var(--gap)}
+.layout[data-compact=true]{grid-template-areas:'day rail' 'sidebar rail'}
 .days{
-  grid-area:rail;display:flex;overflow-x:auto;min-width:0;column-gap:clamp(8px,.735vw,14px);
+  display:flex;overflow-x:auto;min-width:0;column-gap:clamp(8px,.735vw,14px);
   scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
   padding:4px 0;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)
 }
@@ -231,6 +234,7 @@ dialog .buy{margin-top:20px}
   .day{flex:0 0 60px;height:60px}
   .day:not([aria-pressed=true]) strong{font-family:Archivo,Geologica,sans-serif}
   .neighbor,.notice .buy{display:none}
+  .calendar-side{display:contents}
   .notice{box-shadow:none;background:none;padding:0 4px;font-size:14px}
   .right{gap:6px}
   .legend{font-size:14px}
@@ -259,7 +263,7 @@ dialog .buy{margin-top:20px}
   .texture{width:142.5%;height:242%;left:-30%;top:-94%;transform:matrix(0,1,1,0,0,0);transform-origin:center}
   h1{font-size:clamp(28px,7.47vw,38px);line-height:1;bottom:20px;left:var(--edge)}
   main{padding:0 var(--edge)}
-  .note{font-size:16px;flex-wrap:wrap;gap:3px;margin:26px 0 10px}
+  .note{font-size:16px;flex-wrap:wrap;gap:3px;margin:20px 0 10px}
   #demo{font-size:12px}
   .controls{display:grid;grid-template-columns:1fr 44px;gap:8px 10px;margin-bottom:5px}
   .months button{padding:0 8px;flex:1}
@@ -270,7 +274,7 @@ dialog .buy{margin-top:20px}
   .arrows{order:3;gap:8px}
   .arrows button{height:42px}
   #now{flex:1}
-  .layout{gap:16px}
+  .layout{gap:12px}
   .days{margin-inline:calc(-1 * var(--edge));padding:6px var(--edge);scroll-padding-inline:var(--edge)}
   .day{flex-basis:54px;height:55px}
   .day small{font-size:11px}
@@ -279,7 +283,7 @@ dialog .buy{margin-top:20px}
   #selected{font-size:18px}
   #zoneName{border:0;font-size:14px;padding:0;color:var(--teal-dark);font-weight:500}
   #isToday{color:var(--muted);font-size:14px;gap:5px}
-  .filters{padding:12px 0;border-bottom:0}
+  .filters{padding:8px 0 10px;border-bottom:0}
   #parts{width:100%;justify-content:space-between;gap:2px}
   .filter{padding:0 9px;min-height:40px;font-size:14px}
   #count{display:none}
@@ -294,6 +298,9 @@ dialog .buy{margin-top:20px}
   .event:has(.price:not(:empty)){grid-template-areas:'time title plus' 'time place plus' 'time price plus'}
   .event .price:not(:empty){margin-top:3px}
   .event .title{font-weight:700}
+  .event{scroll-margin-bottom:calc(86px + env(safe-area-inset-bottom))}
+  .day-head>div{row-gap:2px}
+  .price{white-space:normal}
   .empty{background:white;border-radius:16px;padding:18px;font-size:15px}
   .legend{grid-template-columns:1fr;gap:10px}
   .swap{font-size:15px;margin:20px 0 36px;line-height:1.25;text-wrap:balance}
