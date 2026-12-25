@@ -39,13 +39,31 @@
   let day = Number.isFinite(incoming) && iso(incoming)===input ? incoming : today();
   let zone = params.get('zone')==='oasis' ? 'oasis' : 'aqua';
   let calMonth;
+  let monthBase = firstOfMonth(day);
+  let period = 0;
+  const periods = ['Весь день','Утро','День','Вечер'];
+  function periodOf([time]) {
+    const hour = Number(time.split(':')[0]);
+    return hour < 12 ? 1 : hour < 17 ? 2 : 3;
+  }
+  const filters = periods.map((label, index)=>{
+    const button = el('button','filter',label);
+    button.type = 'button';
+    button.setAttribute('aria-controls','events');
+    button.onclick=()=>{
+      period = index;
+      renderEvents();
+    };
+    byId('parts').append(button);
+    return button;
+  });
   byId('demo').hidden = !timetable.demo;
-  function rows() {
-    const stored = timetable.dates[iso(day)]?.[zone];
+  function rows(date=day) {
+    const stored = timetable.dates[iso(date)]?.[zone];
     if (Array.isArray(stored)) return stored;
     if (!timetable.demo) return null;
     // Три состояния демо: полный день, короткая программа и дата без публикации.
-    const delta = Math.round((day-today())/dayMs);
+    const delta = Math.round((date-today())/dayMs);
     if (Math.abs(delta)>14) return null;
     const source = timetable.examples[zone];
     return delta % 2===0 ? source : source.filter((_, i)=>i%3!==1);
@@ -64,13 +82,67 @@
     trigger.focus({preventScroll:true});
     byId('about').showModal();
   }
+  function renderNearby() {
+    // Карточки дают обзор всего дня, включая вечер. По нажатию открывается полный день.
+    const wrap = byId('nearby');
+    wrap.replaceChildren();
+    for(let i=1; i<=3; i++){
+      const date=day+dayMs*i;
+      const all=rows(date);
+      const button=el('button','preview');
+      button.type='button';
+      button.setAttribute('aria-controls','program');
+      button.setAttribute('aria-label','Открыть '+dayText(date)+(all?.length?', '+plural(all.length):''));
+      const heading=el('span','preview-head');
+      heading.append(el('strong','',new Date(date).getUTCDate()),
+        el('span','',fmt(date,{weekday:'short'})+' · '+fmt(date,{month:'short'}).replace('.','')));
+      button.append(heading);
+      const slots=el('span','preview-list');
+      const limit=Math.min(6, all?.length || 0);
+      if (!limit) slots.append(el('span','unscheduled', all?'Нет практик':'Пока нет расписания'));
+      for(let j=0; j<limit; j++) {
+        const pos=Math.round(j*(all.length-1)/Math.max(1,limit-1));
+        const [time,title,,,,cost]=all[pos];
+        const line=el('span','slot');
+        const clock=el('time','',time);
+        clock.dateTime=time;
+        line.append(clock,el('span','',title));
+        if (cost!==0) line.append(el('b','',priceText(cost)));
+        slots.append(line);
+      }
+      const left = (all?.length||0)-limit;
+      button.append(slots, el('span','more',left?'Ещё '+plural(left):'Подробнее'));
+      button.onclick=()=>{
+        period=0;
+        selectDate(date);
+        byId('selected').focus({preventScroll:true});
+        byId('controls').scrollIntoView({block:'nearest'});
+      };
+      wrap.append(button);
+    }
+  }
   function renderEvents() {
-    const list = rows();
+    const all = rows();
+    const list = period ? all?.filter(data=>periodOf(data)===period) : all;
+    byId('isToday').hidden=day!==today();
+    filters.forEach((button,index)=>{
+      button.setAttribute('aria-pressed',String(index===period));
+    });
+    byId('parts').hidden=!all?.length;
+    byId('count').hidden=!all?.length;
     byId('selected').textContent = dayText(day);
     byId('zoneName').textContent = names[zone];
-    byId('count').textContent = list?.length ? plural(list.length) : '';
+    byId('count').textContent = list ? plural(list.length) : '';
     const box = byId('events');
     box.replaceChildren();
+    if (all?.length && !list?.length) {
+      const empty=el('div','empty','В это время практик нет. ');
+      const reset=el('button','reset','Посмотреть весь день');
+      reset.onclick=()=>{filters[0].click();filters[0].focus()};
+      empty.append(reset);
+      box.append(empty);
+      return;
+    }
     if (!list?.length) {
       const empty = el('p','empty',list ? 'На этот день практик нет. Выберите другую дату.' :
         'Расписание на эту дату пока не опубликовано. Уточните программу на ресепшене по телефону ');
@@ -99,9 +171,7 @@
     const item = rail.querySelector('[aria-pressed="true"]');
     if (!item) return;
     const w = item.getBoundingClientRect().width + parseFloat(getComputedStyle(rail).columnGap);
-    const count = Math.floor((rail.clientWidth+1)/w);
-    const offset = Math.max(0, Math.floor((count - 1)/2));
-    rail.scrollLeft = (31 - offset)*w;
+    rail.scrollLeft = 31*w - (rail.clientWidth - item.getBoundingClientRect().width)/2;
   }
   function dayButton(d, grid) {
     const dt = new Date(d);
@@ -127,7 +197,21 @@
     return button;
   }
   function renderRail() {
-    byId('month').textContent = monthText(day)+' '+new Date(day).getUTCFullYear();
+    const current = firstOfMonth(day);
+    if(current!==monthBase && current!==firstOfMonth(monthBase,1)) {
+      monthBase = current < monthBase ? current : firstOfMonth(current,-1);
+    }
+    ['month','otherMonth'].forEach((id, i)=>{
+      const start = firstOfMonth(monthBase,i);
+      const button = byId(id);
+      button.textContent = monthText(start);
+      button.setAttribute('aria-label',monthText(start)+' '+new Date(start).getUTCFullYear());
+      button.setAttribute('aria-pressed', String(current===start));
+      button.onclick=()=>{
+        if (current===start) return centerDay();
+        selectDate(firstOfMonth(today())===start ? today() : start);
+      };
+    });
     const fragment = document.createDocumentFragment();
     for(let i=-31;i<=31;i++) fragment.append(dayButton(day+i*dayMs,false));
     rail.replaceChildren(fragment);
@@ -142,7 +226,9 @@
   }
   function selectDate(d,focus=false) {
     day=d;
+    period=0;
     renderRail();
+    renderNearby();
     renderEvents();
     if (focus) rail.querySelector('[aria-pressed=true]').focus({preventScroll:true});
     persist();
@@ -151,7 +237,11 @@
     const oasis = zone==='oasis';
     document.body.dataset.zone=zone;
     byId('zone').setAttribute('aria-checked',String(oasis));
-    byId('swap').firstElementChild.textContent = 'Посмотреть расписание пространства '+(oasis?'Аква':'Оазис');
+    byId('toAqua').setAttribute('aria-pressed',String(!oasis));
+    byId('toOasis').setAttribute('aria-pressed',String(oasis));
+    byId('swap').firstElementChild.textContent = 'Посмотреть расписание пространства '+(oasis?'«Аква»':'«Оазис»');
+    period=0;
+    renderNearby();
     renderEvents();
   }
   function switchZone() {
@@ -171,6 +261,14 @@
       grid.append(btn);
     }
   }
+  for(const id of ['openMenu','mobileMenu']) byId(id).onclick=()=>byId('menu').showModal();
+  byId('capacity').onclick=()=>byId('status').showModal();
+  for(const [id, target] of [['toOasis','oasis'],['toAqua','aqua']]) {
+    byId(id).onclick=()=>{
+      if(zone!==target) switchZone();
+      byId('controls').scrollIntoView({block:'start'});
+    };
+  }
   byId('zone').onclick=switchZone;
   byId('swap').onclick=()=>{
     switchZone();
@@ -179,7 +277,7 @@
   };
   byId('prev').onclick=()=>selectDate(day-dayMs);
   byId('next').onclick=()=>selectDate(day+dayMs);
-  byId('now').onclick=()=>selectDate(today());
+  byId('now').onclick=()=>{monthBase=firstOfMonth(today());selectDate(today())};
   byId('calendar').onclick=()=>{
     calMonth=firstOfMonth(day);
     paintMonth();

@@ -37,4 +37,29 @@ u=setup('?date=2026-12-31&zone=oasis');assert.equal(date(),'2026-12-31');u.next.
 u=setup('?date=2028-02-28');u.next.click();assert.equal(date(),'2028-02-29');u.calendar.click();assert.equal(u.grid.children.length,36);u.later.click();u.grid.children[7].click();assert.equal(date(),'2028-03-01');assert.equal(u.events.children[0].className,'empty');
 u=setup('?date=2026-11-30','const timetable={demo:false,dates:{"2026-11-30":{aqua:[],oasis:[["10:20","Проверка","Зал","care","Текст",null]]}}};');assert.equal(u.demo.hidden,true);assert.match(u.events.children[0].textContent,/практик нет/);u.zone.click();u.events.children[0].click();assert.equal(u.price.textContent,'Цена уточняется');u.next.click();assert.match(u.events.children[0].textContent,/пока не опубликовано/);
 assert.equal((html.match(/href="https:\/\/volgatermy.ru\/visit\/"/g)||[]).length,4);
-console.log('PASS',initial,'select dates, arrows, calendar, today, crossover, leap day, zones, dialogs, prices, missing vs empty schedule, four purchase links');
+u=setup('');
+assert.equal(u.nearby.children.length,3);
+assert.equal(u.nearby.children[0].children[1].children.length,6);
+assert.equal(u.nearby.children[0].children[2].textContent,'Ещё 3 практики');
+assert.equal(u.nearby.children[1].children[2].textContent,'Ещё 7 практик');
+for(const [i,n] of [13,5,4,4].entries()) {
+ u.parts.children[i].click();
+ assert.equal(u.events.children.length,n);
+ assert.equal(u.parts.children[i].attr['aria-pressed'],'true');
+}
+u.nearby.children[0].click();
+assert.equal(u.events.children.length,9);
+assert.equal(u.parts.children[0].attr['aria-pressed'],'true');
+assert.equal(u.isToday.hidden,true);
+u.prev.click();assert.equal(date(),initial);
+u.toOasis.click();assert.equal(u.events.children.length,4);
+u.toOasis.click();assert.equal(u.events.children.length,4);
+u.toAqua.click();assert.equal(u.events.children.length,13);
+u.otherMonth.click();assert.equal(date().slice(-2),'01');
+assert.equal(u.otherMonth.attr['aria-pressed'],'true');
+u.month.click();assert.equal(date(),initial);
+u.openMenu.click();assert(u.menu.open);u.menu.close();
+u.mobileMenu.click();assert(u.menu.open);u.menu.close();
+u.capacity.click();assert(u.status.open);
+for(const [,file] of html.matchAll(/(?:src|srcset|href)="(assets\/[^"?]*)/g)) assert(fs.existsSync(file),file);
+console.log('PASS',initial,'arrows, calendar, today, crossover, leap day, zones, dialogs, prices, missing vs empty schedule, four purchase links, menu, mobile shortcuts, filters, previews, local assets');
