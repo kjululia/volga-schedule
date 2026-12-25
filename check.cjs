@@ -49,9 +49,9 @@ for (let i=0; i<3; i++){
  for(const [time,title] of short) assert(u.events.children.some(n=>n.children[0].textContent===time&&n.children[1].textContent===title));
  u.now.click();
 }
-assert.equal(u.nearby.children[0].children[1].children.length,8);
-assert.equal(u.nearby.children[0].children[2].textContent,'Ещё 1 практика');
-assert.equal(u.nearby.children[1].children[2].textContent,'Ещё 1 практика');
+assert.equal(u.nearby.children[0].children[1].children.length,5);
+assert.equal(u.nearby.children[0].children[2].textContent,'Ещё 4 практики');
+assert.equal(u.nearby.children[1].children[2].textContent,'Ещё 4 практики');
 for(const [i,n] of [13,5,4,4].entries()) {
  u.parts.children[i].click();
  assert.equal(u.events.children.length,n);
@@ -68,6 +68,16 @@ u.toAqua.click();assert.equal(u.events.children.length,13);
 u.otherMonth.click();assert.equal(date().slice(-2),'01');
 assert.equal(u.otherMonth.attr['aria-pressed'],'true');
 u.month.click();assert.equal(date(),initial);
+assert.equal(u.slots.children.length,12);
+u.showTimes.click();assert.equal(u.showTimes.attr['aria-expanded'],'true');
+u.slots.children.find(t=>t.textContent==='11:30').click();
+assert.equal(u.events.children.length,2);
+assert.equal(u.events.children[0].children[0].textContent,'11:30');
+assert.equal(u.events.children[1].children[0].textContent,'11:30');
+assert.equal(u.showTimes.attr['aria-expanded'],'false');
+u.clearSlot.click();assert.equal(u.events.children.length,13);
+u.slots.children[2].click();u.next.click();assert(u.clearSlot.hidden);u.now.click();
+u.slots.children[3].click();u.zone.click();assert.equal(u.events.children.length,4);u.zone.click();
 u.openMenu.click();assert(u.menu.open);u.menu.close();
 u.mobileMenu.click();assert(u.menu.open);u.menu.close();
 u.capacity.click();assert(u.status.open);

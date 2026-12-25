@@ -41,6 +41,52 @@
   let calMonth;
   let monthBase = firstOfMonth(day);
   let period = 0;
+  let timeChoice = '';
+  let expandedTimes = false;
+  function showTimes(open) {
+    expandedTimes = open;
+    byId('quick').dataset.expanded=String(open);
+    byId('showTimes').setAttribute('aria-expanded',String(open));
+  }
+  function chooseTime(value) {
+    timeChoice=value;
+    period=0;
+    showTimes(false);
+    renderEvents();
+    if (typeof window==='undefined') return;
+    if(window.matchMedia('(max-width:999px)').matches) {
+      byId('showTimes').focus({preventScroll:true});
+      byId('days').scrollIntoView({block:'start'});
+    } else {
+      const current=byId('slots').querySelector('[aria-pressed=true]');
+      (current || filters[0]).focus({preventScroll:true});
+      if(byId('program').getBoundingClientRect().top<0) byId('program').scrollIntoView({block:'start'});
+    }
+  }
+  function paintTimes(list) {
+    const times=[...new Set((list||[]).map(row=>row[0]))];
+    byId('quickZone').textContent=names[zone];
+    byId('timesDate').textContent=dayText(day);
+    byId('timeLabel').textContent=timeChoice?'Время начала · '+timeChoice:'Выбрать время';
+    byId('showTimes').hidden=!times.length;
+    byId('noTimes').hidden=!!times.length;
+    byId('resetTime').hidden=byId('clearSlot').hidden=!timeChoice;
+    byId('clearSlot').textContent=timeChoice ? 'Начало в '+timeChoice+'   ×' : '';
+    const box=byId('slots');
+    box.replaceChildren();
+    for(const time of times) {
+      const n=list.filter(row=>row[0]===time).length;
+      const button=el('button','slot-time',time);
+      button.type='button';
+      button.setAttribute('aria-label',time+', '+plural(n));
+      button.setAttribute('aria-pressed',String(time===timeChoice));
+      button.setAttribute('aria-controls','events');
+      button.onclick=()=>chooseTime(time===timeChoice?'':time);
+      box.append(button);
+    }
+  }
+  byId('showTimes').onclick=()=>showTimes(!expandedTimes);
+  byId('clearSlot').onclick=byId('resetTime').onclick=()=>chooseTime('');
   const periods = ['Весь день','Утро','День','Вечер'];
   function periodOf([time]) {
     const hour = Number(time.split(':')[0]);
@@ -52,6 +98,8 @@
     button.setAttribute('aria-controls','events');
     button.onclick=()=>{
       period = index;
+      timeChoice='';
+      showTimes(false);
       renderEvents();
     };
     byId('parts').append(button);
@@ -123,13 +171,16 @@
   }
   function renderEvents() {
     const all = rows();
-    const list = period ? all?.filter(data=>periodOf(data)===period) : all;
+    const list = timeChoice ? all?.filter(row=>row[0]===timeChoice) :
+      period ? all?.filter(data=>periodOf(data)===period) : all;
+    paintTimes(all);
     const size = list?.length || 0;
     byId('layout').dataset.compact=String(size<=7);
-    renderNearby(size>11 ? 8 : size<=2 ? 3 : 6);
+    byId('layout').dataset.filtered=String(!!timeChoice || period!==0);
+    renderNearby(size>11 ? 5 : size<=7 ? 2 : 3);
     byId('isToday').hidden=day!==today();
     filters.forEach((button,index)=>{
-      button.setAttribute('aria-pressed',String(index===period));
+      button.setAttribute('aria-pressed',String(!timeChoice && index===period));
     });
     byId('parts').hidden=!all?.length;
     byId('count').hidden=!all?.length;
@@ -185,6 +236,7 @@
     button.setAttribute('aria-label',dayText(d)+' '+dt.getUTCFullYear()+(isToday?', сегодня':''));
     button.setAttribute('aria-pressed',String(active));
     button.dataset.date=iso(d);
+    button.dataset.listed=String(!!rows(d)?.length);
     if (isToday) button.setAttribute('aria-current','date');
     if (grid) button.textContent = dt.getUTCDate();
     else {
@@ -229,6 +281,8 @@
   }
   function selectDate(d,focus=false) {
     day=d;
+    timeChoice='';
+    showTimes(false);
     period=0;
     renderRail();
     renderEvents();
@@ -243,6 +297,9 @@
     byId('toOasis').setAttribute('aria-pressed',String(oasis));
     byId('swap').firstElementChild.textContent = 'Посмотреть расписание пространства '+(oasis?'«Аква»':'«Оазис»');
     period=0;
+    timeChoice='';
+    showTimes(false);
+    renderRail();
     renderEvents();
   }
   function switchZone() {
@@ -280,10 +337,24 @@
   byId('next').onclick=()=>selectDate(day+dayMs);
   byId('now').onclick=()=>{monthBase=firstOfMonth(today());selectDate(today())};
   byId('calendar').onclick=()=>{
+    const pad=typeof window!=='undefined' && window.volgaPad;
+    const dialog=byId('picker');
+    dialog.dataset.pad=String(!!pad);
+    byId('padMount').hidden=!pad;
+    byId('nativeCalendar').hidden=!!pad;
     calMonth=firstOfMonth(day);
     paintMonth();
-    byId('picker').showModal();
+    dialog.showModal();
+    if (pad) {
+      pad.open({day:iso(day),today:iso(today()),zone:names[zone],select:key=>{
+        dialog.close();
+        selectDate(Date.parse(key+'T00:00:00Z'));
+      }});
+    }
   };
+  byId('picker').addEventListener('close',()=>{
+    if(typeof window!=='undefined') window.volgaPad?.close();
+  });
   byId('earlier').onclick=()=>{calMonth=firstOfMonth(calMonth,-1);paintMonth()};
   byId('later').onclick=()=>{calMonth=firstOfMonth(calMonth,1);paintMonth()};
   byId('calNow').onclick=()=>{byId('picker').close();selectDate(today())};
@@ -299,6 +370,5 @@
     });
   }
   new ResizeObserver(centerDay).observe(rail);
-  renderRail();
   updateZone();
 })();
