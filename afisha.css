@@ -25,9 +25,10 @@ h1 em{color:var(--teal);font-style:normal;font-weight:inherit}
   font-weight:500;min-height:auto
 }
 #zone::before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:100px;background:var(--teal);z-index:-1;transition:transform .35s var(--ease)}
-#zone[aria-checked=true]::before{transform:translateX(100%)}
-#zone span{display:flex;align-items:baseline;justify-content:center;gap:6px;max-width:none;padding:12px 0;font-size:clamp(15px,1.1vw,20px);transition:color var(--motion)}
-#zone[aria-checked=false] span:first-child,#zone[aria-checked=true] span:last-child{color:white}
+[data-zone=oasis] #zone::before{transform:translateX(100%)}
+#zone button{background:transparent;border-radius:100px;display:flex;align-items:baseline;justify-content:center;gap:6px;max-width:none;padding:12px 0;font-size:clamp(15px,1.1vw,20px);transition:color var(--motion),background var(--motion)}
+#zone button[aria-pressed=true]{color:white;cursor:default}
+@media (hover:hover){#zone button[aria-pressed=false]:hover{color:var(--deep);background:#ffffff75}}
 #zone small{font-size:.77em;font-weight:400}
 #dateBar{gap:clamp(14px,1.4vw,30px);padding:12px clamp(16px,1.45vw,32px);background:white;border:1px solid #76919124;border-radius:24px;scroll-margin-top:12px}
 #dateBar #calendar{height:44px;width:auto;gap:11px;padding:0 10px 0 0;background:none;border:0;color:var(--deep);font-size:clamp(15px,1.18vw,22px);font-weight:500;white-space:nowrap}
@@ -141,7 +142,7 @@ h1 em{color:var(--teal);font-style:normal;font-weight:inherit}
   :root{--gutter:22px}
   .poster-page{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
   .bottom{display:flex;gap:6px}
-  .bottom>.buy{flex:1}
+  .bottom>.buy{flex:1;font-size:15px}
   .mast .account,.mast #openMenu{display:none}
   .mast{height:72px}
   .mast .mast-ticket{min-height:44px}
@@ -159,7 +160,7 @@ h1 em{color:var(--teal);font-style:normal;font-weight:inherit}
   #dateBar #todayMount .today-react:is(:hover,:focus-visible)>div:last-child{left:0}
   .poster-heading{margin:24px 0}
   #zone{width:220px}
-  #zone span{padding:10px 0;font-size:14px}
+  #zone button{padding:10px 0;font-size:14px}
   .notice{margin:22px 0 26px}
 }
 @media(max-width:779px){
@@ -195,11 +196,11 @@ h1 em{color:var(--teal);font-style:normal;font-weight:inherit}
   .mast #capacity .meter{order:0}
   .mast #readingTime{font-size:10px}
   footer{margin-inline:calc(-1 * var(--gutter))}
-  .poster-heading{margin:20px 0 10px;display:grid;gap:14px}
+  .poster-heading{margin:20px 0 10px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
   h1{font-size:clamp(30px,8.35vw,46px);line-height:1.08;letter-spacing:-.05em}
   #zone{width:100%;padding:3px}
   #zone::before{inset:3px auto 3px 3px;width:calc(50% - 3px)}
-  #zone span{padding:8px 0}
+  #zone button{padding:11px 0;font-size:15px}
   #dateBar{grid-template-columns:33px minmax(0,1fr) 33px;gap:5px 7px}
   #dateBar #calendar{height:40px;padding:0;font-size:15px}
   #dateBar #todayMount .today-react,#dateBar #now{height:36px;font-size:13px}

@@ -120,10 +120,16 @@ for (const zone of ['aqua','oasis']){
    }
    assert.equal(selected,date());u.next.click();
  }
- u.now.click();assert.equal(initial,date());u.zone.click();assert.equal(initial,date());
- u.swap.click();assert.equal(initial,date());
+ u.now.click();assert.equal(initial,date());
+ const [active,other]=zone==='aqua' ? [u.toAqua,u.toOasis] : [u.toOasis,u.toAqua];
+ assert.equal(active.attr['aria-pressed'],'true');
+ active.click();assert.equal(active.attr['aria-pressed'],'true');
+ other.click();assert.equal(initial,date());assert.equal(other.attr['aria-pressed'],'true');
+ other.click();assert.equal(other.attr['aria-pressed'],'true');assert.equal(active.attr['aria-pressed'],'false');
+ u.swap.click();assert.equal(initial,date());assert.equal(active.attr['aria-pressed'],'true');
  if (zone==='aqua') {
    u.slots.children[3].click();assert.equal(u.events.children.length,2);
+   active.click();assert.equal(u.events.children.length,2);
    u.parts.children[3].click();assert.equal(u.events.children.length,4);
  }
 }

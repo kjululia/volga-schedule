@@ -302,9 +302,9 @@
   function updateZone() {
     const oasis = zone==='oasis';
     document.body.dataset.zone=zone;
-    byId('zone').setAttribute('aria-checked',String(oasis));
-    if(!poster) byId('toAqua').setAttribute('aria-pressed',String(!oasis));
-    if(!poster) byId('toOasis').setAttribute('aria-pressed',String(oasis));
+    if(!poster) byId('zone').setAttribute('aria-checked',String(oasis));
+    byId('toAqua').setAttribute('aria-pressed',String(!oasis));
+    byId('toOasis').setAttribute('aria-pressed',String(oasis));
     byId('swap').firstElementChild.textContent = 'Посмотреть расписание пространства '+(oasis?'«Аква»':'«Оазис»');
     period=0;
     timeChoice='';
@@ -331,13 +331,13 @@
   }
   for(const id of ['openMenu','mobileMenu']) byId(id).onclick=()=>byId('menu').showModal();
   byId('capacity').onclick=()=>byId('status').showModal();
-  if(!poster) for(const [id, target] of [['toOasis','oasis'],['toAqua','aqua']]) {
+  for(const [id, target] of [['toOasis','oasis'],['toAqua','aqua']]) {
     byId(id).onclick=()=>{
       if(zone!==target) switchZone();
-      byId('controls').scrollIntoView({block:'start'});
+      if(!poster) byId('controls').scrollIntoView({block:'start'});
     };
   }
-  byId('zone').onclick=switchZone;
+  if(!poster) byId('zone').onclick=switchZone;
   if(poster && typeof window!=='undefined'){
     const quick=byId('quick');
     document.addEventListener('pointerdown',e=>{
@@ -352,7 +352,8 @@
   }
   byId('swap').onclick=()=>{
     switchZone();
-    byId('zone').focus({preventScroll:true});
+    const activeTab = zone==='aqua' ? 'toAqua' : 'toOasis';
+    byId(poster ? activeTab : 'zone').focus({preventScroll:true});
     byId('controls').scrollIntoView({block:'start'});
   };
   byId('prev').onclick=()=>selectDate(day-dayMs);

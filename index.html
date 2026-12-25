@@ -11,13 +11,13 @@
   <link rel="stylesheet" href="assets/ui.css">
   <link rel="stylesheet" href="style.css?v=6">
   <link rel="stylesheet" href="interactions.css?v=6">
-  <link rel="stylesheet" href="afisha.css?v=1">
+  <link rel="stylesheet" href="afisha.css?v=2">
   <script type="module" src="assets/ui.js"></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&amp;display=swap" media="(max-width: 999px)">
   <script defer src="data.js?v=6"></script>
   <script defer src="occupancy.js?v=6"></script>
   <script defer src="posters.js?v=1"></script>
-  <script defer src="schedule.js?v=6"></script>
+  <script defer src="schedule.js?v=7"></script>
 </head>
 <body class="poster-page">
   <header class="mast">
@@ -43,9 +43,10 @@
   <main>
     <div class="poster-heading" id="controls">
       <h1>Расписание <em>практик</em></h1>
-      <button id="zone" role="switch" aria-checked="false" aria-label="Показать расписание пространства «Оазис»" aria-controls="program">
-        <span>Аква <small>0+</small></span><span>Оазис <small>18+</small></span>
-      </button>
+      <div id="zone" role="group" aria-label="Пространство">
+        <button id="toAqua" type="button" aria-controls="program" aria-pressed="true" aria-label="Показать расписание пространства «Аква» 0+">Аква <small>0+</small></button>
+        <button id="toOasis" type="button" aria-controls="program" aria-pressed="false" aria-label="Показать расписание пространства «Оазис» 18+">Оазис <small>18+</small></button>
+      </div>
     </div>
     <section id="dateBar" aria-label="Выбрать день посещения">
       <button id="calendar" aria-label="Выбрать дату в календаре" aria-haspopup="dialog">
