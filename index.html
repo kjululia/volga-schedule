@@ -5,29 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#fbfafa">
-  <title>Ежедневные практики по расписанию | Волжские термы</title>
+  <title>Афиша практик | Волжские термы</title>
   <link rel="icon" href="assets/logo.svg">
   <link rel="preload" href="assets/geologica.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="assets/ui.css">
-  <link rel="stylesheet" href="style.css?v=5">
-  <link rel="stylesheet" href="interactions.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="interactions.css?v=6">
+  <link rel="stylesheet" href="afisha.css?v=1">
   <script type="module" src="assets/ui.js"></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&amp;display=swap" media="(max-width: 999px)">
-  <script defer src="data.js?v=5"></script>
-  <script defer src="occupancy.js?v=5"></script>
-  <script defer src="schedule.js?v=5"></script>
+  <script defer src="data.js?v=6"></script>
+  <script defer src="occupancy.js?v=6"></script>
+  <script defer src="posters.js?v=1"></script>
+  <script defer src="schedule.js?v=6"></script>
 </head>
-<body>
-  <header class="hero">
-    <picture>
-      <source media="(max-width: 640px)" srcset="assets/cover-mobile.webp">
-      <img class="texture" src="assets/cover.webp?v=5" alt="" fetchpriority="high">
-    </picture>
-    <div class="top">
-      <div class="brand">
-        <a href="https://volgatermy.ru/"><span>Волжские<br>термы</span><img src="assets/logo.svg" width="66" height="19" alt=""></a>
-        <button id="openMenu" class="menu-icon" aria-label="Открыть меню" aria-haspopup="dialog"><i></i></button>
-      </div>
+<body class="poster-page">
+  <header class="mast">
+    <div class="brand">
+      <a href="https://volgatermy.ru/"><span>Волжские<br>термы</span><img src="assets/logo.svg" width="66" height="19" alt=""></a>
+      <button id="openMenu" class="menu-icon" aria-label="Открыть меню" aria-haspopup="dialog"><i></i><span>Меню</span></button>
+    </div>
       <button id="capacity" aria-haspopup="dialog">
         <span>Загруженность<small id="readingTime">Уточнить</small></span>
         <span class="meter" aria-hidden="true">
@@ -39,79 +36,61 @@
         </span>
       </button>
       <a class="account" href="https://volgatermy.ru/lk/"><img src="assets/account.svg" width="45" height="45" alt="Личный кабинет"></a>
-    </div>
-    <h1>Ежедневные<br>практики по<br>расписанию</h1>
+    <a class="buy mast-ticket" href="https://volgatermy.ru/visit/" target="_blank" rel="noopener">Купить посещение
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 18 6 M6 6h12v12"/></svg>
+    </a>
   </header>
-
   <main>
-    <section aria-label="Выбор даты и пространства" id="controls">
-      <div class="note"><span>Возможны изменения</span><span id="demo" hidden>Демоверсия · Расписание и цены для примера</span></div>
-      <div class="controls">
-        <div class="months" role="group" aria-label="Выбрать месяц">
-          <button id="month"></button><button id="otherMonth"></button>
-        </div>
-        <button id="calendar" aria-label="Выбрать дату в календаре" aria-haspopup="dialog">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/></svg>
-          <span>Календарь</span>
-        </button>
-        <div class="arrows">
-          <button id="prev" class="arrow back" aria-label="Предыдущий день"></button>
-          <button id="now">Сегодня</button>
-          <div id="todayMount"></div>
-          <button id="next" class="arrow" aria-label="Следующий день"></button>
-        </div>
-        <button id="zone" role="switch" aria-checked="false" aria-controls="program nearby">
-          <span>Показать расписание пространства <b>«Оазис»</b></span><i aria-hidden="true"></i>
-        </button>
-      </div>
+    <div class="poster-heading" id="controls">
+      <h1>Расписание <em>практик</em></h1>
+      <button id="zone" role="switch" aria-checked="false" aria-label="Показать расписание пространства «Оазис»" aria-controls="program">
+        <span>Аква <small>0+</small></span><span>Оазис <small>18+</small></span>
+      </button>
+    </div>
+    <section id="dateBar" aria-label="Выбрать день посещения">
+      <button id="calendar" aria-label="Выбрать дату в календаре" aria-haspopup="dialog">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/></svg>
+        <span id="monthLabel"></span>
+      </button>
+      <button id="prev" class="arrow back" aria-label="Предыдущий день"></button>
+      <div class="days" id="days" role="group" aria-label="Дни месяца. Прокрутите ленту и нажмите на нужный день"></div>
+      <button id="next" class="arrow" aria-label="Следующий день"></button>
+      <button id="now">Сегодня</button>
+      <div id="todayMount"></div>
     </section>
 
-    <div class="layout" id="layout">
-      <div class="calendar-side">
-        <div class="quick" id="quick">
-          <div class="quick-title"><strong>Выберите день и время</strong><span id="quickZone"></span></div>
-          <div class="days" id="days" role="group" aria-label="Дни месяца. Прокрутите ленту и нажмите на нужный день"></div>
+    <div id="layout">
+      <section id="program" aria-labelledby="selected">
+        <div class="tools" id="quick">
+          <div class="current-day" aria-live="polite">
+            <h2 id="selected" tabindex="-1"></h2>
+            <span id="count"></span>
+            <span id="zoneName" class="sr-only"></span>
+          </div>
+          <div id="parts" role="group" aria-label="Время начала практики"></div>
           <button id="showTimes" aria-controls="timeList" aria-expanded="false">
-            <span id="timeLabel">Выбрать время</span><span class="down" aria-hidden="true"></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span id="timeLabel">Время</span><span class="down" aria-hidden="true"></span>
           </button>
           <div id="timeList">
-            <div class="time-heading"><span id="timesDate"></span><span>Самарское время</span></div>
+            <div class="time-heading"><span id="timesDate"></span><span>Время Самары</span></div>
             <div id="slots" role="group" aria-label="Начало практики"></div>
-            <p id="noTimes" hidden>На этот день нет опубликованных практик</p>
+            <button type="button" class="reset" id="resetTime" hidden>Сбросить время</button>
           </div>
-          <button type="button" class="reset" id="resetTime" hidden>Сбросить время</button>
-        </div>
-        <div class="neighbor" id="nearby" role="group" aria-label="Предварительный обзор трёх следующих дней"></div>
-      </div>
-      <section id="program" aria-labelledby="selected">
-        <div class="day-head" aria-live="polite" aria-atomic="true">
-          <div><h2 id="selected" tabindex="-1"></h2><span id="zoneName"></span></div>
-          <span id="isToday">Сегодня <img src="assets/today.svg" alt="" width="6" height="6"></span>
-        </div>
-        <div class="filters">
-          <div id="parts" role="group" aria-label="Время начала практики"></div>
-          <span id="count" aria-live="polite"></span>
         </div>
         <button id="clearSlot" hidden aria-label="Убрать фильтр по точному времени"></button>
         <div id="events"></div>
+        <div class="fineprint">
+          <span>Возможны изменения</span>
+          <span id="demo" hidden>Демоверсия · Программа и цены для примера</span>
+        </div>
       </section>
-
-      <aside class="right" aria-label="Обозначения и информация о посещении">
-        <div class="legend">
-          <span data-kind="spa">SPA / парения</span>
-          <span data-kind="water">Водные активности</span>
-          <span data-kind="body">Йога, гимнастика, дыхательные практики</span>
-          <span data-kind="care">Самомассаж, практики</span>
-        </div>
-        <div class="notice">
-          <p>Время и запись на практики уточняйте на ресепшене по телефону <a href="tel:+79272990998">+7 (927) 299-09-98</a>.</p>
-          <a class="buy" target="_blank" rel="noopener" href="https://volgatermy.ru/visit/">Купить посещение</a>
-        </div>
-      </aside>
+      <button id="swap" class="other-space" aria-controls="program"><span></span><i aria-hidden="true">↗</i></button>
+      <div class="notice">
+        <p>Уточнить время и записаться на практику можно на ресепшене по телефону <a href="tel:+79272990998">+7 (927) 299-09-98</a>.</p>
+      </div>
     </div>
-    <button id="swap" class="swap" aria-controls="program"><span></span><span aria-hidden="true" class="action-arrow">→</span></button>
   </main>
-
   <footer>
     <a class="map" href="https://volgatermy.ru/contacts/" aria-label="Адрес и маршрут на сайте Волжских терм"><img src="assets/map.webp" alt="Волжские термы на карте" width="1920" height="448" loading="lazy"></a>
     <section class="contacts">
@@ -146,9 +125,9 @@
 
   <nav class="bottom" aria-label="Быстрые действия">
     <button id="mobileMenu" class="menu-icon" aria-label="Открыть меню" aria-haspopup="dialog"><i></i></button>
-    <button id="toOasis" class="emblem" aria-label="Расписание Оазиса"><img alt="" src="assets/oasis.webp"></button>
+    
     <a class="buy" target="_blank" rel="noopener" href="https://volgatermy.ru/visit/">Купить посещение</a>
-    <button id="toAqua" class="emblem" aria-label="Расписание Аквы"><img alt="" src="assets/aqua.webp"></button>
+    
     <a href="https://volgatermy.ru/lk/"><img src="assets/account.svg" width="44" height="44" alt="Личный кабинет"></a>
   </nav>
 
@@ -188,6 +167,7 @@
   </dialog>
   <dialog id="about" aria-labelledby="name">
     <form method="dialog"><button class="close" aria-label="Закрыть описание">×</button></form>
+    <img id="practiceImage" alt="">
     <p id="when"></p>
     <h2 id="name"></h2>
     <p id="where"></p>

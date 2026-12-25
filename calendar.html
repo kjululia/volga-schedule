@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#fbfafa">
+  <title>Ежедневные практики по расписанию | Волжские термы</title>
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="preload" href="assets/geologica.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/ui.css">
+  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="interactions.css?v=6">
+  <script type="module" src="assets/ui.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&amp;display=swap" media="(max-width: 999px)">
+  <script defer src="data.js?v=6"></script>
+  <script defer src="occupancy.js?v=6"></script>
+  <script defer src="schedule.js?v=6"></script>
+</head>
+<body>
+  <header class="hero">
+    <picture>
+      <source media="(max-width: 640px)" srcset="assets/cover-mobile.webp">
+      <img class="texture" src="assets/cover.webp?v=6" alt="" fetchpriority="high">
+    </picture>
+    <div class="top">
+      <div class="brand">
+        <a href="https://volgatermy.ru/"><span>Волжские<br>термы</span><img src="assets/logo.svg" width="66" height="19" alt=""></a>
+        <button id="openMenu" class="menu-icon" aria-label="Открыть меню" aria-haspopup="dialog"><i></i></button>
+      </div>
+      <button id="capacity" aria-haspopup="dialog">
+        <span>Загруженность<small id="readingTime">Уточнить</small></span>
+        <span class="meter" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke-width="3">
+            <circle cx="24" cy="24" r="21" stroke="#009d9e26"/>
+            <circle id="progress" cx="24" cy="24" r="21" pathLength="100" stroke="#009d9e" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 24 24)"/>
+          </svg>
+          <b id="percent">?</b>
+        </span>
+      </button>
+      <a class="account" href="https://volgatermy.ru/lk/"><img src="assets/account.svg" width="45" height="45" alt="Личный кабинет"></a>
+    </div>
+    <h1>Ежедневные<br>практики по<br>расписанию</h1>
+  </header>
+
+  <main>
+    <section aria-label="Выбор даты и пространства" id="controls">
+      <div class="note"><span>Возможны изменения</span><span id="demo" hidden>Демоверсия · Расписание и цены для примера</span></div>
+      <div class="controls">
+        <div class="months" role="group" aria-label="Выбрать месяц">
+          <button id="month"></button><button id="otherMonth"></button>
+        </div>
+        <button id="calendar" aria-label="Выбрать дату в календаре" aria-haspopup="dialog">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/></svg>
+          <span>Календарь</span>
+        </button>
+        <div class="arrows">
+          <button id="prev" class="arrow back" aria-label="Предыдущий день"></button>
+          <button id="now">Сегодня</button>
+          <div id="todayMount"></div>
+          <button id="next" class="arrow" aria-label="Следующий день"></button>
+        </div>
+        <button id="zone" role="switch" aria-checked="false" aria-controls="program nearby">
+          <span>Показать расписание пространства <b>«Оазис»</b></span><i aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <div class="layout" id="layout">
+      <div class="calendar-side">
+        <div class="quick" id="quick">
+          <div class="quick-title"><strong>Выберите день и время</strong><span id="quickZone"></span></div>
+          <div class="days" id="days" role="group" aria-label="Дни месяца. Прокрутите ленту и нажмите на нужный день"></div>
+          <button id="showTimes" aria-controls="timeList" aria-expanded="false">
+            <span id="timeLabel">Выбрать время</span><span class="down" aria-hidden="true"></span>
+          </button>
+          <div id="timeList">
+            <div class="time-heading"><span id="timesDate"></span><span>Самарское время</span></div>
+            <div id="slots" role="group" aria-label="Начало практики"></div>
+            <p id="noTimes" hidden>На этот день нет опубликованных практик</p>
+          </div>
+          <button type="button" class="reset" id="resetTime" hidden>Сбросить время</button>
+        </div>
+        <div class="neighbor" id="nearby" role="group" aria-label="Предварительный обзор трёх следующих дней"></div>
+      </div>
+      <section id="program" aria-labelledby="selected">
+        <div class="day-head" aria-live="polite" aria-atomic="true">
+          <div><h2 id="selected" tabindex="-1"></h2><span id="zoneName"></span></div>
+          <span id="isToday">Сегодня <img src="assets/today.svg" alt="" width="6" height="6"></span>
+        </div>
+        <div class="filters">
+          <div id="parts" role="group" aria-label="Время начала практики"></div>
+          <span id="count" aria-live="polite"></span>
+        </div>
+        <button id="clearSlot" hidden aria-label="Убрать фильтр по точному времени"></button>
+        <div id="events"></div>
+      </section>
+
+      <aside class="right" aria-label="Обозначения и информация о посещении">
+        <div class="legend">
+          <span data-kind="spa">SPA / парения</span>
+          <span data-kind="water">Водные активности</span>
+          <span data-kind="body">Йога, гимнастика, дыхательные практики</span>
+          <span data-kind="care">Самомассаж, практики</span>
+        </div>
+        <div class="notice">
+          <p>Время и запись на практики уточняйте на ресепшене по телефону <a href="tel:+79272990998">+7 (927) 299-09-98</a>.</p>
+          <a class="buy" target="_blank" rel="noopener" href="https://volgatermy.ru/visit/">Купить посещение</a>
+        </div>
+      </aside>
+    </div>
+    <button id="swap" class="swap" aria-controls="program"><span></span><span aria-hidden="true" class="action-arrow">→</span></button>
+  </main>
+
+  <footer>
+    <a class="map" href="https://volgatermy.ru/contacts/" aria-label="Адрес и маршрут на сайте Волжских терм"><img src="assets/map.webp" alt="Волжские термы на карте" width="1920" height="448" loading="lazy"></a>
+    <section class="contacts">
+      <h2>Свяжитесь с нами</h2>
+      <span>Связь с оператором</span><a href="tel:+79272990998">+7 (927) 299-09-98</a>
+      <span>Вопросы по групповому посещению</span><a href="tel:+79277013700">+7 (927) 701-37-00</a>
+      <a href="mailto:volgatermy001@volgatermy.ru">volgatermy001@volgatermy.ru</a>
+    </section>
+    <section class="docs">
+      <h2>Документы</h2>
+      <a href="https://volgatermy.ru/#payment">Оплата и возврат товара</a>
+      <a href="https://volgatermy.ru/#requisites">Реквизиты</a>
+      <a href="https://volgatermy.ru/docs/politika-obrabotki-personalnykh-dannykh/">Политика конфиденциальности</a>
+      <a href="https://volgatermy.ru/docs/#personal">Согласие на ОПД</a>
+      <a href="https://volgatermy.ru/docs/pravila-poseshcheniya-tsentra/">Правила посещения центра</a>
+      <a href="https://volgatermy.ru/docs/">Дополнительные документы</a>
+    </section>
+    <section class="social">
+      <h2>Мы в социальных сетях</h2>
+      <div class="icons">
+        <a href="https://vk.com/volgatermy"><picture><source media="(max-width: 640px)" srcset="assets/vk-m.svg"><img src="assets/vk.svg" alt="ВКонтакте"></picture></a>
+        <a href="https://t.me/vtermy"><picture><source media="(max-width: 640px)" srcset="assets/telegram-m.svg"><img src="assets/telegram.svg" alt="Telegram"></picture></a>
+        <a href="https://www.youtube.com/@volgatermy"><picture><source media="(max-width: 640px)" srcset="assets/youtube-m.svg"><img src="assets/youtube.svg" alt="YouTube"></picture></a>
+        <a href="https://max.ru/id6330080414_2_bot"><picture><source media="(max-width: 640px)" srcset="assets/max-m.svg"><img src="assets/max.svg" alt="MAX"></picture></a>
+      </div>
+    </section>
+    <section class="copyright">
+      <a href="https://volgatermy.ru/"><img src="assets/brand.png" alt="Волжские термы" width="85" height="56"></a>
+      <p>© Все права защищены и публикуемые материалы на сайте принадлежат ООО «Волжские термы».<br>2026</p>
+    </section>
+  </footer>
+
+  <nav class="bottom" aria-label="Быстрые действия">
+    <button id="mobileMenu" class="menu-icon" aria-label="Открыть меню" aria-haspopup="dialog"><i></i></button>
+    <button id="toOasis" class="emblem" aria-label="Расписание Оазиса"><img alt="" src="assets/oasis.webp"></button>
+    <a class="buy" target="_blank" rel="noopener" href="https://volgatermy.ru/visit/">Купить посещение</a>
+    <button id="toAqua" class="emblem" aria-label="Расписание Аквы"><img alt="" src="assets/aqua.webp"></button>
+    <a href="https://volgatermy.ru/lk/"><img src="assets/account.svg" width="44" height="44" alt="Личный кабинет"></a>
+  </nav>
+
+  <dialog id="menu" aria-label="Меню">
+    <form method="dialog"><button class="close" aria-label="Закрыть меню">×</button></form>
+    <h2>Волжские термы</h2>
+    <nav>
+      <a href="https://volgatermy.ru/">Главная</a>
+      <a href="https://volgatermy.ru/oazis/">Пространство «Оазис»</a>
+      <a href="https://volgatermy.ru/price/">Тарифы</a>
+      <a href="https://volgatermy.ru/kalendar-praktik/">Актуальное расписание</a>
+      <a href="https://volgatermy.ru/sertifikat/">Подарочные сертификаты</a>
+      <a href="https://volgatermy.ru/contacts/">Контакты и адрес</a>
+    </nav>
+    <a class="buy" target="_blank" rel="noopener" href="https://volgatermy.ru/visit/">Купить посещение</a>
+  </dialog>
+  <dialog id="status" aria-labelledby="statusTitle">
+    <form method="dialog"><button class="close" aria-label="Закрыть">×</button></form>
+    <h2 id="statusTitle">Загруженность</h2>
+    <p id="statusValue" aria-live="polite"></p>
+    <p id="statusTime"></p>
+    <p>Это доля занятых мест во всём комплексе. Наличие мест на практике уточняйте по телефону <a href="tel:+79272990998">+7 (927) 299-09-98</a>.</p>
+    <a class="buy" href="https://volgatermy.ru/" target="_blank" rel="noopener">Проверить на сайте терм ↗</a>
+  </dialog>
+  <dialog id="picker" aria-label="Выберите дату расписания">
+    <form method="dialog"><button class="close" aria-label="Закрыть календарь">×</button></form>
+    <div id="padMount" hidden></div>
+    <div id="nativeCalendar">
+    <div class="pickerTop">
+      <button id="earlier" class="arrow back" aria-label="Предыдущий месяц"></button>
+      <h2 id="pickerTitle" aria-live="polite"></h2>
+      <button id="later" class="arrow" aria-label="Следующий месяц"></button>
+    </div>
+    <div class="monthGrid" id="grid"></div>
+    <button class="swap" id="calNow">Вернуться к сегодняшнему дню</button>
+    </div>
+  </dialog>
+  <dialog id="about" aria-labelledby="name">
+    <form method="dialog"><button class="close" aria-label="Закрыть описание">×</button></form>
+    <p id="when"></p>
+    <h2 id="name"></h2>
+    <p id="where"></p>
+    <p id="desc"></p>
+    <p id="price"></p>
+    <div id="terms"></div>
+    <a class="buy" target="_blank" rel="noopener" href="https://volgatermy.ru/visit/">Купить посещение</a>
+  </dialog>
+  <noscript>Для выбора даты нужен JavaScript. <a href="https://volgatermy.ru/kalendar-praktik/">Открыть календарь на сайте терм</a></noscript>
+</body>
+</html>

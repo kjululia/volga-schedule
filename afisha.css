@@ -1,0 +1,249 @@
+/* Афиша. Сетка и типографика подчинены фотографиям. */
+:root{--deep:#002f2f;--gutter:clamp(24px,4.4vw,85px);--poster-gap:clamp(16px,1.48vw,28px)}
+.poster-page{max-width:2020px;padding:0 var(--gutter) clamp(22px,3vw,56px);color:var(--deep)}
+.mast,.poster-heading,.tools,.current-day,.fineprint,.other-space,#dateBar,#showTimes,.mast #openMenu{display:flex;align-items:center}
+.mast{gap:clamp(12px,1.6vw,32px);height:clamp(80px,6.6vw,106px);border-bottom:1px solid #76919133}
+.mast .brand{width:auto;height:auto;gap:clamp(28px,3.8vw,72px);padding:0;background:none;backdrop-filter:none}
+.mast .brand a{font-size:clamp(15px,1.15vw,20px)}
+.mast #openMenu{gap:12px;width:auto;color:var(--deep);font-size:var(--unit)}
+.mast #openMenu i{margin-inline:8px;scale:.77;transform-origin:10.5px 10.5px}
+.mast .menu-icon:hover{background:none;color:var(--teal-dark)}
+.mast #capacity{background:none;padding:0;gap:10px;font-size:var(--unit)}
+.mast #capacity .meter{order:-1}
+.mast #readingTime{color:var(--muted)}
+.mast .account{order:5;background:var(--sky);transition:transform var(--motion)}
+.mast .account img{height:clamp(46px,3.7vw,60px)}
+.mast-ticket{height:clamp(46px,3.7vw,60px);padding-inline:clamp(18px,1.64vw,30px);font-weight:500;gap:15px}
+.mast-ticket svg{transition:transform var(--motion)}
+.mast-ticket:hover svg{transform:translate(2px,-2px)}
+.poster-heading{justify-content:space-between;gap:16px;margin:clamp(28px,2.9vw,54px) 0 clamp(22px,2.35vw,40px)}
+h1{position:static;color:var(--deep);font-size:clamp(44px,4.7vw,94px);line-height:1;font-weight:400;letter-spacing:-.048em}
+h1 em{color:var(--teal);font-style:normal;font-weight:inherit}
+#zone{
+  position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;isolation:isolate;
+  width:clamp(248px,20vw,340px);padding:4px;border-radius:100px;background:var(--sky);color:var(--teal-dark);
+  font-weight:500;min-height:auto
+}
+#zone::before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:100px;background:var(--teal);z-index:-1;transition:transform .35s var(--ease)}
+#zone[aria-checked=true]::before{transform:translateX(100%)}
+#zone span{display:flex;align-items:baseline;justify-content:center;gap:6px;max-width:none;padding:12px 0;font-size:clamp(15px,1.1vw,20px);transition:color var(--motion)}
+#zone[aria-checked=false] span:first-child,#zone[aria-checked=true] span:last-child{color:white}
+#zone small{font-size:.77em;font-weight:400}
+#dateBar{gap:clamp(14px,1.4vw,30px);padding:12px clamp(16px,1.45vw,32px);background:white;border:1px solid #76919124;border-radius:24px;scroll-margin-top:12px}
+#dateBar #calendar{height:44px;width:auto;gap:11px;padding:0 10px 0 0;background:none;border:0;color:var(--deep);font-size:clamp(15px,1.18vw,22px);font-weight:500;white-space:nowrap}
+#dateBar #calendar span{display:inline}
+#dateBar #calendar svg{color:var(--teal)}
+#dateBar .arrow{color:var(--teal-dark);border:1px solid #76919133;background:none;border-radius:50%;flex:none}
+#dateBar .arrow::before{width:19px}
+#dateBar #now,#dateBar #todayMount .today-react{background:var(--sky);border:0}
+#dateBar .days{flex:1;column-gap:8px;padding:0;margin:0}
+#dateBar .day{min-width:0;flex:0 0 calc((100% - 48px)/7);display:flex;flex-direction:column;align-items:center;justify-content:center;height:clamp(62px,4.95vw,78px);gap:1px;border-radius:16px;border:0;box-shadow:none;background:none;transition:color var(--motion),background var(--motion)}
+#dateBar .day small{text-transform:lowercase;font-weight:400;font-size:clamp(13px,1.02vw,17px)}
+#dateBar .day strong{font-size:clamp(20px,1.6vw,28px);font-weight:550;letter-spacing:-.03em}
+#dateBar .day[aria-pressed=true]{background:var(--teal);color:white}
+#dateBar .day::after{position:absolute;right:13%;top:19%;opacity:0}
+#dateBar .today::after{opacity:1}
+#dateBar .day[data-listed=false]:not([aria-pressed=true]){color:var(--muted)}
+#program{box-shadow:none;background:none;border-radius:0;overflow:visible}
+.tools{gap:24px;position:relative;margin:clamp(22px,2.2vw,40px) 0 18px}
+.current-day{gap:14px;flex-wrap:wrap;margin-right:auto}
+#selected{font-size:clamp(22px,1.85vw,34px);font-weight:500;letter-spacing:-.032em}
+#count{font-size:var(--info);margin-right:0;align-self:center}
+#parts{gap:clamp(14px,1.75vw,32px)}
+.filter{border-radius:0;min-height:40px;padding:0 2px;font-size:var(--unit);font-weight:400;position:relative}
+.filter::before{content:'';position:absolute;height:2px;inset:auto 0 2px;background:var(--teal);transition:transform var(--motion);transform:scaleX(0)}
+.filter[aria-pressed=true],.filter:hover{background:none;color:var(--teal-dark)}
+.filter[aria-pressed=true]::before{transform:scaleX(1)}
+#showTimes{gap:9px;height:40px;justify-content:center;border-radius:50px;border:1px solid #76919144;color:var(--deep);font-size:var(--unit);padding-inline:17px;margin:0;font-weight:400}
+#showTimes .down{width:7px;height:7px}
+#showTimes svg{color:var(--teal);transition:transform var(--motion)}
+#showTimes:hover svg{transform:rotate(25deg)}
+#showTimes[aria-expanded=true]{background:var(--sky);border-color:transparent}
+#quick:not([data-expanded=true]) #timeList{display:none}
+#timeList{position:absolute;top:calc(100% + 10px);right:0;width:min(100%,460px);z-index:5;border-radius:20px;box-shadow:0 10px 44px #002f2f26;background:white;padding:22px;border:1px solid #76919126}
+.time-heading{margin-top:0;font-size:13px}
+#timesDate{font-size:14px}
+#slots{gap:8px}
+#slots button{font-size:14px}
+#resetTime{display:block}
+#clearSlot{margin:0 0 14px}
+#events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--poster-gap)}
+#events .event{
+  --in:clamp(18px,1.6vw,30px);
+  display:grid;position:relative;isolation:isolate;overflow:hidden;
+  grid-template-areas:'time price price' '. . .' 'title title plus' 'place place plus';
+  grid-template-columns:max-content minmax(0,1fr) 42px;
+  grid-template-rows:auto minmax(48px,1fr) auto auto;
+  gap:6px 12px;align-items:center;align-content:stretch;
+  background:var(--teal-dark);border-radius:22px;box-shadow:none;color:white;
+  min-height:clamp(274px,22.7vw,372px);border:0;padding:var(--in);
+  animation:flyer-in .35s var(--ease) var(--delay,0ms) backwards;
+  scroll-margin-block:16px 98px
+}
+#events .event img,#events .event::before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#events .event img{z-index:-2;transition:transform .65s var(--ease)}
+#events .event::before{content:'';z-index:-1;background:linear-gradient(180deg,#002f2f28,transparent 28%,#002f2f0a 40%,#00191957 60%,#001919cf 100%)}
+[data-photo=hands]{object-position:50% 66%}
+[data-photo=facial]{object-position:50% 34%}
+[data-photo=water]{object-position:50% 60%}
+[data-photo=body]{object-position:40% center}
+#events .event time,#events .price{
+  color:var(--deep);font:500 clamp(15px,1.17vw,19px)/1 Geologica,sans-serif;
+  letter-spacing:-.015em;display:inline-flex;align-items:center;
+  height:clamp(34px,2.76vw,44px);border-radius:100px;padding:0 14px;
+  background:#ffffffec;backdrop-filter:blur(14px);gap:8px;font-variant-numeric:tabular-nums
+}
+#events .event time::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--cat)}
+#events .price{justify-self:end;margin:0;font-size:var(--info)}
+#events .price:empty{display:none}
+#events .title{font-size:clamp(21px,1.7vw,32px);font-weight:500;letter-spacing:-.027em;line-height:1.13;text-wrap:balance;align-self:end}
+#events .place{color:white;opacity:.94;font-size:clamp(14px,1.03vw,17px);font-weight:350;align-self:start}
+#events .plus{width:42px;height:42px;border:1px solid #ffffff99;background:#ffffff1a;backdrop-filter:blur(13px);position:relative;display:grid;place-items:center;align-self:end}
+#events .plus::before,#events .plus::after{position:absolute;content:'';width:16px;height:1.55px;border-radius:1px;background:currentColor}
+#events .plus::after{transform:rotate(90deg)}
+#events .empty{grid-column:1/-1;background:white;border-radius:22px;padding:48px 24px;text-align:center}
+@keyframes flyer-in{from{transform:translateY(7px);opacity:.2}to{transform:none;opacity:1}}
+@media(hover:hover){
+  #events .event:hover img,#events .event:focus-visible img{transform:scale(1.055)}
+  #events .event:hover .plus,#events .event:focus-visible .plus{color:var(--teal-dark);background:white;transform:rotate(90deg)}
+  #dateBar .day:not([aria-pressed=true]):hover,#dateBar .arrow:hover{background:var(--line);transform:none}
+  .other-space:hover i{transform:translate(3px,-3px);background:white;color:var(--teal-dark)}
+  #dateBar #calendar:hover{color:var(--teal)}
+}
+.fineprint{font-size:var(--info);color:var(--muted);justify-content:space-between;gap:12px;margin:18px 0 38px}
+.fineprint #demo{font-size:inherit}
+.other-space{
+  width:100%;border-radius:24px;justify-content:space-between;
+  padding:clamp(25px,3.2vw,62px);gap:20px;
+  background:linear-gradient(90deg,#002f2faa,#002f2f40),url('assets/poster/oasis.webp') center 53% / cover;
+  min-height:clamp(204px,18vw,336px);color:white;text-align:left
+}
+[data-zone=oasis] .other-space{background-image:linear-gradient(90deg,#002f2fbb,#002f2f44),url('assets/poster/aquaRoom.webp')}
+.other-space span{font-size:clamp(32px,3.08vw,56px);line-height:1.06;font-weight:400;letter-spacing:-.035em;max-width:15em;text-wrap:balance}
+.other-space i{display:grid;place-items:center;border:1px solid #ffffffaa;background:#ffffff1a;backdrop-filter:blur(10px);font:400 36px/1 Geologica,sans-serif;width:72px;height:72px;flex:none;border-radius:50%;transition:all var(--motion)}
+.notice{background:none;box-shadow:none;justify-content:center;text-align:center;margin:14px 0 28px}
+#about{padding:0 26px 26px}
+#practiceImage{width:calc(100% + 52px);height:clamp(115px,25vh,234px);object-fit:cover;margin:0 -26px 20px}
+#about .close{background:white;border-radius:50%}
+@media(min-width:1650px){#events{grid-template-columns:repeat(4,minmax(0,1fr))}#events .event{min-height:19vw;max-height:420px}#events .title{font-size:clamp(26px,1.44vw,31px)}}
+@media(max-width:1119px){
+  :root{--gutter:28px;--poster-gap:14px}
+  #events .event{--in:16px;min-height:245px;grid-template-columns:max-content minmax(0,1fr) 36px}
+  #events .title{font-size:20px}
+  #events .plus{width:36px;height:36px}
+  #dateBar{gap:12px;padding:12px}
+  #dateBar #calendar{font-size:14px;padding:0 4px;gap:8px}
+  #dateBar .day{height:56px}
+  .tools{gap:18px}
+  .current-day{gap:8px}
+}
+@media(max-width:999px){
+  :root{--gutter:22px}
+  .poster-page{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .bottom{display:flex;gap:6px}
+  .bottom>.buy{flex:1}
+  .mast .account,.mast #openMenu{display:none}
+  .mast{height:72px}
+  .mast .mast-ticket{min-height:44px}
+  #events{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #events .event{--in:20px;min-height:clamp(250px,33vw,340px)}
+  #events .title{font-size:23px}
+  #count{display:none}
+  .tools{margin:18px 0 15px}
+  #selected{font-size:21px}
+  #dateBar{gap:9px}
+  #dateBar .day{flex-basis:calc((100% - 32px)/5)}
+  #dateBar .arrow{height:40px;width:40px}
+  #dateBar #todayMount .today-react{width:108px}
+  #dateBar #todayMount .today-react>div:last-child{left:10%}
+  #dateBar #todayMount .today-react:is(:hover,:focus-visible)>div:last-child{left:0}
+  .poster-heading{margin:24px 0}
+  #zone{width:220px}
+  #zone span{padding:10px 0;font-size:14px}
+  .notice{margin:22px 0 26px}
+}
+@media(max-width:779px){
+  .mast-ticket{display:none}
+  #dateBar{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px 10px;background:none;border:0;padding:0}
+  #dateBar #calendar{grid-column:1/3;grid-row:1;justify-self:start}
+  #dateBar #todayMount,#dateBar #now{grid-column:2/4;grid-row:1;justify-self:end}
+  #dateBar #prev{grid-column:1;grid-row:2}
+  #dateBar #next{grid-column:3;grid-row:2}
+  #dateBar .days{grid-column:2;grid-row:2}
+  #dateBar .day{flex-basis:calc((100% - 48px)/7);background:white}
+  #dateBar .arrow{background:white}
+  .tools{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .current-day{grid-column:1;grid-row:1}
+  #parts{grid-row:2;grid-column:1/-1;width:100%;justify-content:space-between}
+  #showTimes{grid-column:2;grid-row:1}
+  #count{display:none}
+  #timeList{top:48px}
+  #zone{width:185px}
+  h1{font-size:clamp(30px,5.1vw,39px)}
+  #events .event{--in:16px;min-height:230px}
+  #events .title{font-size:20px}
+  #events .place{font-size:14px}
+  .fineprint{font-size:12px}
+}
+@media(max-width:640px){
+  :root{--gutter:16px;--poster-gap:12px}
+  .poster-page main{padding:0}
+  .mast{height:62px;gap:5px}
+  .mast .brand{display:flex;width:auto}
+  .mast .brand a{font-size:13px}
+  .mast #capacity{display:flex;gap:6px;font-size:12px}
+  .mast #capacity .meter{order:0}
+  .mast #readingTime{font-size:10px}
+  footer{margin-inline:calc(-1 * var(--gutter))}
+  .poster-heading{margin:20px 0 10px;display:grid;gap:14px}
+  h1{font-size:clamp(30px,8.35vw,46px);line-height:1.08;letter-spacing:-.05em}
+  #zone{width:100%;padding:3px}
+  #zone::before{inset:3px auto 3px 3px;width:calc(50% - 3px)}
+  #zone span{padding:8px 0}
+  #dateBar{grid-template-columns:33px minmax(0,1fr) 33px;gap:5px 7px}
+  #dateBar #calendar{height:40px;padding:0;font-size:15px}
+  #dateBar #todayMount .today-react,#dateBar #now{height:36px;font-size:13px}
+  #dateBar .day{flex-basis:calc((100% - 16px)/5);height:52px;gap:2px;border-radius:13px}
+  #dateBar .days{column-gap:4px}
+  #dateBar .day::after{width:4px;height:4px;right:10%;top:15%}
+  #dateBar .day strong{font-size:18px}
+  #dateBar .day small{font-size:12px}
+  #dateBar .arrow{width:33px;height:44px;border:0;background:none}
+  .tools{gap:2px;margin:14px 0 12px}
+  .filter{margin:0;font-size:14px}
+  #selected{font-size:clamp(16px,4.65vw,20px)}
+  #showTimes{padding-inline:10px;font-size:13px;gap:6px;height:36px}
+  #showTimes svg{width:16px}
+  #timeList{padding:16px;top:42px}
+  #slots button{font-size:14px}
+  #timesDate,.time-heading{font-size:12px}
+  #events{grid-template-columns:1fr}
+  #events .event{--in:18px;min-height:clamp(210px,58vw,302px);border-radius:18px;gap:5px 10px;grid-template-columns:max-content 1fr 38px}
+  #events .event time{height:33px;font-size:15px;padding:0 12px}
+  #events .title{font-size:clamp(21px,5.7vw,28px)}
+  #events .event .price:not(:empty){margin-top:0;font-size:13px;height:33px}
+  #events .plus{width:38px;height:38px}
+  .fineprint{align-items:flex-start;flex-direction:column;gap:4px;margin:12px 0 24px}
+  .other-space{padding:20px;gap:6px;min-height:165px;border-radius:18px}
+  .other-space span{font-size:clamp(21px,5.7vw,28px)}
+  .other-space i{width:42px;height:42px;font-size:22px}
+  .notice{font-size:14px;text-align:left;margin:16px 0 24px}
+  #about{padding-inline:20px}
+  #practiceImage{width:calc(100% + 40px);margin-inline:-20px}
+}
+@media(max-width:360px){
+  :root{--gutter:12px}
+  .mast .brand a{font-size:12px}
+  .mast #capacity{font-size:11px}
+  #dateBar{gap:4px}
+  #dateBar .day strong{font-size:16px}
+  #events .event{--in:15px}
+  #events .title{font-size:20px}
+  #showTimes svg{display:none}
+  #selected{font-size:16px}
+  h1{font-size:28px}
+}
+.sr-only{position:absolute;height:1px;width:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#timeList[hidden]{display:none}
+#events .event[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#events .event{animation:none!important}}

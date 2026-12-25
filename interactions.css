@@ -188,3 +188,7 @@
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+.notice .buy{flex-shrink:0}
+@media(max-width:640px){.quick .days{margin-inline:0}}
+#padMount .toc-ui[data-on=false]{display:none}

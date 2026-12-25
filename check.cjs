@@ -1,11 +1,11 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('schedule.js','utf8');
+const html=fs.readFileSync('calendar.html','utf8'),js=fs.readFileSync('schedule.js','utf8');
 class Element {
- constructor(tag){this.tag=tag;this.children=[];this.dataset={}; this.style={};this.attr={};this.clientWidth=376;this.calls={};}
+ constructor(tag){this.tag=tag;this.children=[];this.dataset={}; this.style={setProperty(n,v){this[n]=v}};this.attr={};this.clientWidth=376;this.calls={};}
  append(...nodes){for(const node of nodes)node.tag==='fragment'?this.append(...node.children):this.children.push(node)}
  replaceChildren(...nodes){this.children=[]; this.append(...nodes)}
  setAttribute(name,val){this.attr[name]=val}
- querySelector(s){assert.match(s,/aria-pressed/);return this.children.find(n=>n.attr['aria-pressed']==='true')}
+ querySelector(s){if(s==='.price')return this.children.find(n=>n.className==='price');assert.match(s,/aria-pressed/);return this.children.find(n=>n.attr['aria-pressed']==='true')}
  getBoundingClientRect(){return {width:64}}
  addEventListener(name,fn){this.calls[name]=fn}
  click(){(this.calls.click||this.onclick)({target:this})}
@@ -15,12 +15,13 @@ class Element {
  focus(){}
  get firstElementChild(){return this.children[0]}
 }
-function setup(query,source){
- const ids=Object.fromEntries([...html.matchAll(/id="([\w-]+)"/g)].map(m=>[m[1],new Element(m[1])]));
+function setup(query,source,poster=false){
+ const page=poster ? fs.readFileSync("index.html","utf8") : html;
+ const ids=Object.fromEntries([...page.matchAll(/id="([\w-]+)"/g)].map(m=>[m[1],new Element(m[1])]));
  ids.swap.append(new Element('span'));
  const document={body:new Element('body'),getElementById(i){assert(ids[i],i);return ids[i]},createElement:t=>new Element(t),createDocumentFragment:()=>new Element('fragment'),querySelectorAll:()=>[ids.picker,ids.about]};
  const ctx={document,URLSearchParams,URL,location:{protocol:'https:',search:query,href:'https://test.invalid/' + query},history:{replaceState(a,b,url){ids.url=url}},getComputedStyle:()=>({columnGap:'7px'}),ResizeObserver:class {observe(){}}};
- vm.runInNewContext((source||fs.readFileSync('data.js','utf8'))+'\n;'+js,ctx);
+ vm.runInNewContext((poster?fs.readFileSync('posters.js','utf8')+';':'')+(source||fs.readFileSync('data.js','utf8'))+'\n;'+js,ctx);
  return ids;
 }
 let u=setup('');
@@ -83,3 +84,47 @@ u.mobileMenu.click();assert(u.menu.open);u.menu.close();
 u.capacity.click();assert(u.status.open);
 for(const [,file] of html.matchAll(/(?:src|srcset|href)="(assets\/[^"?]*)/g)) assert(fs.existsSync(file),file);
 console.log('PASS',initial,'arrows, calendar, today, crossover, leap day, zones, dialogs, prices, missing vs empty schedule, four purchase links, menu, mobile shortcuts, filters, previews, local assets');
+
+// Проверка виджета с тем же SVG, который используется в шапке терм.
+async function checkMeter() {
+ const occ=fs.readFileSync('occupancy.js','utf8');
+ const ids={},listeners={};let heartbeat;
+ const document={hidden:false,getElementById(id){return ids[id] ||= new Element(id)},addEventListener(key,fn){listeners[key]=fn},querySelector(){return null}};
+ let at=Date.now();
+ class Clock extends Date{static now(){return at}}
+ const ctx={document,Date:Clock,location:{protocol:'https:',hostname:'example.invalid'},AbortController,
+   setInterval(cb){heartbeat=cb},setTimeout,clearTimeout,
+   fetch:async()=>({ok:true,text:async()=>'<text x="18" class="scs-header-loaded-svg__percentage">53%</text>'})};
+ vm.runInNewContext(occ,ctx);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(ids.percent.textContent,'53%');assert.equal(ids.progress.style.strokeDashoffset,'47');
+ function supply(percent){listeners['volga:occupancy']({detail:{percent,measuredAt:new Date(at).toISOString()}})}
+ supply(0);assert.equal(ids.percent.textContent,'0%');assert.equal(ids.progress.style.strokeDashoffset,'100');
+ supply(100);assert.equal(ids.percent.textContent,'100%');assert.equal(ids.progress.style.strokeDashoffset,'0');
+ supply(111);assert.equal(ids.percent.textContent,'100%');
+ at+=16*60000;await heartbeat();assert.equal(ids.percent.textContent,'?');
+ console.log('PASS occupancy: source, 0%, 53%, 100%, invalid values, expired data');
+}
+checkMeter().catch(err=>{console.error(err);process.exitCode=1});
+
+for (const zone of ['aqua','oasis']){
+ u=setup('?zone='+zone,null,true);
+ assert.equal(u.events.children.length,zone==='aqua'?13:4);
+ for (let i=0;i<4;i++) {
+   let selected=date();
+   for(const event of u.events.children) {
+     const picture=event.children.at(-1);
+     assert(fs.existsSync(picture.src),picture.src);
+     event.click();assert.equal(u.practiceImage.src,picture.src);
+     assert.ok(u.when.textContent.endsWith(event.children[0].textContent));u.about.close();
+   }
+   assert.equal(selected,date());u.next.click();
+ }
+ u.now.click();assert.equal(initial,date());u.zone.click();assert.equal(initial,date());
+ u.swap.click();assert.equal(initial,date());
+ if (zone==='aqua') {
+   u.slots.children[3].click();assert.equal(u.events.children.length,2);
+   u.parts.children[3].click();assert.equal(u.events.children.length,4);
+ }
+}
+console.log('PASS photo schedule: one selected day, both zones, date changes, matching photos, exact time and evening filters');

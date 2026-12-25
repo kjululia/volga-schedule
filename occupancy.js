@@ -13,9 +13,9 @@
 
   function render() {
     const age=reading?Date.now()-reading.at:Infinity;
-    const valid=reading && age>=-60000 && age < (reading.sample?6*hour:0.25*hour);
+    const valid=reading && age>=-60000 && age < (reading.sample?hour:0.25*hour);
     const value=valid?reading.percent+'%':'?';
-    const stamp=valid?'на '+format(reading.at):'Уточнить';
+    const stamp=valid?(reading.sample?'Замер в ':'на ')+format(reading.at):'Уточнить';
     get('percent').textContent=value;
     get('readingTime').textContent=stamp;
     indicator.setAttribute('aria-label',valid?'Загруженность '+value+' '+stamp+' по Самаре':'Уточнить загруженность');
@@ -58,7 +58,7 @@
   }
   // Датированный снимок нужен только демоверсии на GitHub Pages.
   if(location.hostname==='kjululia.github.io' && typeof timetable!=='undefined' && timetable.demo) {
-    update(19,Date.parse('2026-12-25T13:20:00Z'),true);
+    update(21,Date.parse('2026-12-25T13:33:00Z'),true);
   }
   refresh();
   setInterval(refresh,180000);

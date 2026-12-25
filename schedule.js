@@ -1,5 +1,6 @@
 'use strict';
 (() => {
+  const poster=typeof posters!=='undefined';
   const byId = id => document.getElementById(id);
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
@@ -54,7 +55,10 @@
     showTimes(false);
     renderEvents();
     if (typeof window==='undefined') return;
-    if(window.matchMedia('(max-width:999px)').matches) {
+    if (poster) {
+      byId('showTimes').focus({preventScroll:true});
+      if(byId('program').getBoundingClientRect().top<0) byId('dateBar').scrollIntoView({block:'start'});
+    } else if(window.matchMedia('(max-width:999px)').matches) {
       byId('showTimes').focus({preventScroll:true});
       byId('days').scrollIntoView({block:'start'});
     } else {
@@ -65,11 +69,12 @@
   }
   function paintTimes(list) {
     const times=[...new Set((list||[]).map(row=>row[0]))];
-    byId('quickZone').textContent=names[zone];
+    if(!poster) byId('quickZone').textContent=names[zone];
     byId('timesDate').textContent=dayText(day);
     byId('timeLabel').textContent=timeChoice?'Время начала · '+timeChoice:'Выбрать время';
     byId('showTimes').hidden=!times.length;
-    byId('noTimes').hidden=!!times.length;
+    if(poster) byId('timeLabel').textContent=timeChoice||'Время';
+    else byId('noTimes').hidden=!!times.length;
     byId('resetTime').hidden=byId('clearSlot').hidden=!timeChoice;
     byId('clearSlot').textContent=timeChoice ? 'Начало в '+timeChoice+'   ×' : '';
     const box=byId('slots');
@@ -128,6 +133,7 @@
     byId('terms').replaceChildren(
       timetable.demo ? 'Тестовое расписание. Перед покупкой уточните время и цену. ' : '',
       'В форме покупки выберите зону '+service+' и дату посещения. Билет не бронирует место на практике. Для записи позвоните по номеру ', phone(), '.');
+    if(poster) posters.preview(data,byId('practiceImage'));
     trigger.focus({preventScroll:true});
     byId('about').showModal();
   }
@@ -177,14 +183,15 @@
     const size = list?.length || 0;
     byId('layout').dataset.compact=String(size<=7);
     byId('layout').dataset.filtered=String(!!timeChoice || period!==0);
-    renderNearby(size>11 ? 5 : size<=7 ? 2 : 3);
-    byId('isToday').hidden=day!==today();
+    if(!poster) renderNearby(size>11 ? 5 : size<=7 ? 2 : 3);
+    if(!poster) byId('isToday').hidden=day!==today();
     filters.forEach((button,index)=>{
       button.setAttribute('aria-pressed',String(!timeChoice && index===period));
     });
     byId('parts').hidden=!all?.length;
     byId('count').hidden=!all?.length;
     byId('selected').textContent = dayText(day);
+    if(poster) byId('events').dataset.size=String(size);
     byId('zoneName').textContent = names[zone];
     byId('count').textContent = list ? plural(list.length) : '';
     const box = byId('events');
@@ -204,6 +211,7 @@
       box.append(empty);
       return;
     }
+    let order = 0;
     for (const data of list) {
       const [time,title,place,kind,,cost] = data;
       const btn = el('button','event');
@@ -216,6 +224,7 @@
       plus.setAttribute('aria-hidden','true');
       btn.append(badge,el('span','title',title),el('span','place',place),
         el('span','price',cost===0 ? '' : priceText(cost)),plus);
+      if(poster) posters.decorate(btn,data,order++,timetable.demo);
       btn.addEventListener('click',()=>openPractice(data,btn));
       box.append(btn);
     }
@@ -256,7 +265,8 @@
     if(current!==monthBase && current!==firstOfMonth(monthBase,1)) {
       monthBase = current < monthBase ? current : firstOfMonth(current,-1);
     }
-    ['month','otherMonth'].forEach((id, i)=>{
+    if(poster) byId('monthLabel').textContent=monthText(day)+' '+new Date(day).getUTCFullYear();
+    else ['month','otherMonth'].forEach((id, i)=>{
       const start = firstOfMonth(monthBase,i);
       const button = byId(id);
       button.textContent = monthText(start);
@@ -293,8 +303,8 @@
     const oasis = zone==='oasis';
     document.body.dataset.zone=zone;
     byId('zone').setAttribute('aria-checked',String(oasis));
-    byId('toAqua').setAttribute('aria-pressed',String(!oasis));
-    byId('toOasis').setAttribute('aria-pressed',String(oasis));
+    if(!poster) byId('toAqua').setAttribute('aria-pressed',String(!oasis));
+    if(!poster) byId('toOasis').setAttribute('aria-pressed',String(oasis));
     byId('swap').firstElementChild.textContent = 'Посмотреть расписание пространства '+(oasis?'«Аква»':'«Оазис»');
     period=0;
     timeChoice='';
@@ -321,13 +331,25 @@
   }
   for(const id of ['openMenu','mobileMenu']) byId(id).onclick=()=>byId('menu').showModal();
   byId('capacity').onclick=()=>byId('status').showModal();
-  for(const [id, target] of [['toOasis','oasis'],['toAqua','aqua']]) {
+  if(!poster) for(const [id, target] of [['toOasis','oasis'],['toAqua','aqua']]) {
     byId(id).onclick=()=>{
       if(zone!==target) switchZone();
       byId('controls').scrollIntoView({block:'start'});
     };
   }
   byId('zone').onclick=switchZone;
+  if(poster && typeof window!=='undefined'){
+    const quick=byId('quick');
+    document.addEventListener('pointerdown',e=>{
+      if(expandedTimes && !quick.contains(e.target))showTimes(false);
+    });
+    document.addEventListener('keydown',e=>{
+      if(expandedTimes && e.key==='Escape'){
+        showTimes(false);
+        byId('showTimes').focus();
+      }
+    });
+  }
   byId('swap').onclick=()=>{
     switchZone();
     byId('zone').focus({preventScroll:true});
